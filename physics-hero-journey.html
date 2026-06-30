@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Physicist's Quest — A Hero's Journey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Lato:wght@300;400;700&display=swap');
+
+  :root {
+    --gold: #f5c842;
+    --gold-dim: #b8922a;
+    --bg-dark: #0a0c14;
+    --bg-mid: #111428;
+    --bg-card: #161b35;
+    --text: #e8e0cc;
+    --text-dim: #9090a8;
+    --accent: #5b8fff;
+    --accent2: #c45bff;
+    --green: #3ddc84;
+    --red: #ff5b5b;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── STARS BACKGROUND ── */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .hero-logo {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 6vw, 64px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f5c842 0%, #ff9d5c 50%, #c45bff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    text-shadow: none;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(13px, 2vw, 18px);
+    color: var(--text-dim);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .orb-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 40px;
+  }
+
+  .orb {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #7ab0ff, #1a3a8a 60%, #0a0c14);
+    box-shadow: 0 0 40px rgba(91,143,255,0.6), 0 0 80px rgba(91,143,255,0.2), inset 0 0 30px rgba(0,0,0,0.5);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbPulse 3s ease-in-out infinite;
+  }
+
+  .orb-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    border-radius: 50%;
+    border: 2px solid rgba(245,200,66,0.4);
+    transform: translate(-50%, -50%);
+    animation: ringRotate 8s linear infinite;
+  }
+  .orb-ring:nth-child(2) { width: 185px; height: 185px; border-color: rgba(245,200,66,0.3); animation-duration: 10s; animation-direction: reverse; }
+  .orb-ring:nth-child(3) { width: 200px; height: 200px; border-color: rgba(196,91,255,0.2); animation-duration: 15s; }
+
+  @keyframes orbPulse {
+    0%,100% { box-shadow: 0 0 40px rgba(91,143,255,0.6), 0 0 80px rgba(91,143,255,0.2); }
+    50% { box-shadow: 0 0 60px rgba(91,143,255,0.9), 0 0 120px rgba(91,143,255,0.3); }
+  }
+  @keyframes ringRotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  .intro-lore {
+    max-width: 580px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text-dim);
+    margin-bottom: 40px;
+  }
+  .intro-lore em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .journey-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 640px;
+    margin-bottom: 40px;
+  }
+  .stage-pip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'Cinzel', serif;
+  }
+  .stage-pip .pip-icon { font-size: 15px; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #f5c842, #e89c30);
+    color: #0a0c14;
+    border: none;
+    border-radius: 8px;
+    padding: 16px 48px;
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 0 30px rgba(245,200,66,0.4);
+    transition: all 0.3s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(245,200,66,0.6);
+  }
+
+  /* ── GAME SCREEN ── */
+  #game {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .stage-label {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .xp-bar-wrap {
+    flex: 1;
+    min-width: 140px;
+    max-width: 220px;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .xp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .lives-display {
+    display: flex;
+    gap: 5px;
+    font-size: 18px;
+  }
+
+  /* CHAPTER INTRO */
+  .chapter-intro {
+    background: linear-gradient(135deg, rgba(91,143,255,0.08), rgba(196,91,255,0.08));
+    border: 1px solid rgba(91,143,255,0.25);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 28px;
+    text-align: center;
+    animation: fadeSlideIn 0.6s ease;
+  }
+  .chapter-icon { font-size: 56px; margin-bottom: 14px; }
+  .chapter-number {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .chapter-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .chapter-lore {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-dim);
+    max-width: 520px;
+    margin: 0 auto 20px;
+  }
+  .chapter-lore strong { color: var(--text); }
+  .btn-start-chapter {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 11px 36px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+  }
+  .btn-start-chapter:hover {
+    background: var(--gold);
+    color: #0a0c14;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    animation: fadeSlideIn 0.5s ease;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .q-badge {
+    background: rgba(91,143,255,0.15);
+    border: 1px solid rgba(91,143,255,0.3);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .q-number { font-size: 12px; color: var(--text-dim); }
+
+  .question-text {
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 520px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .option-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(91,143,255,0.1);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .option-btn .opt-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--text-dim);
+  }
+  .option-btn.correct {
+    background: rgba(61,220,132,0.15);
+    border-color: var(--green);
+  }
+  .option-btn.correct .opt-letter { background: var(--green); color: #0a0c14; }
+  .option-btn.wrong {
+    background: rgba(255,91,91,0.1);
+    border-color: var(--red);
+  }
+  .option-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+  .option-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback-box {
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-top: 16px;
+    animation: fadeSlideIn 0.4s ease;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb {
+    background: rgba(61,220,132,0.1);
+    border: 1px solid rgba(61,220,132,0.3);
+  }
+  .feedback-box.wrong-fb {
+    background: rgba(255,91,91,0.08);
+    border: 1px solid rgba(255,91,91,0.25);
+  }
+  .feedback-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .feedback-box.correct-fb .feedback-title { color: var(--green); }
+  .feedback-box.wrong-fb .feedback-title { color: var(--red); }
+  .feedback-text { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .feedback-text strong { color: var(--text); }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 32px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    display: none;
+    transition: all 0.3s;
+    box-shadow: 0 0 20px rgba(91,143,255,0.3);
+  }
+  .btn-next.show { display: inline-block; }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(91,143,255,0.5); }
+
+  /* VICTORY SCREEN */
+  #victory {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .victory-orb {
+    font-size: 80px;
+    margin-bottom: 24px;
+    animation: victoryFloat 2s ease-in-out infinite;
+  }
+  @keyframes victoryFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .victory-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 5vw, 48px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f5c842, #ff9d5c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .victory-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    margin-bottom: 32px;
+  }
+  .score-display {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .score-item {
+    text-align: center;
+  }
+  .score-num {
+    font-family: 'Cinzel', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+  }
+  .score-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .victory-epilogue {
+    max-width: 500px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-dim);
+    margin: 0 auto 36px;
+  }
+  .victory-epilogue em { color: var(--gold); font-style: normal; }
+
+  .badge-grid {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 90px;
+  }
+  .badge-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+  .badge-name { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; font-family: 'Cinzel', serif; }
+
+  /* GAME OVER */
+  #gameover {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .go-icon { font-size: 72px; margin-bottom: 24px; }
+  .go-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 900;
+    color: var(--red);
+    margin-bottom: 12px;
+  }
+  .go-text {
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    max-width: 440px;
+    margin: 0 auto 36px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: particleFly 1.2s ease-out forwards;
+    z-index: 999;
+  }
+  @keyframes particleFly {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(0); }
+  }
+
+  /* PROGRESS PATH */
+  .progress-path {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+  .path-node {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .path-node.done { border-color: var(--green); background: rgba(61,220,132,0.15); }
+  .path-node.active { border-color: var(--gold); background: rgba(245,200,66,0.15); box-shadow: 0 0 12px rgba(245,200,66,0.4); }
+  .path-connector {
+    height: 2px;
+    width: 24px;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .path-connector.done { background: var(--green); }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ═══════════════════════════════════ INTRO ═══════════════════════════════════ -->
+<div id="intro" class="screen active">
+  <div class="orb-container">
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb"></div>
+  </div>
+
+  <div class="hero-logo">The Physicist's Quest</div>
+  <div class="hero-subtitle">A Hero's Journey Through the Laws of Nature</div>
+
+  <p class="intro-lore">
+    In the age before understanding, the universe was <em>chaos</em> — forces unbound, energy uncharted, matter without meaning.<br><br>
+    You are a <em>Seeker of Truth</em>. An ancient Orb of Knowledge has chosen you. But the path demands mastery of physics —
+    from the simplest push of a block to the hidden laws woven into the fabric of space itself.<br><br>
+    Seven trials await. Answer wisely. The cosmos hangs in the balance.
+  </p>
+
+  <div class="journey-map">
+    <div class="stage-pip"><span class="pip-icon">🏡</span> The Ordinary World</div>
+    <div class="stage-pip"><span class="pip-icon">📣</span> The Call</div>
+    <div class="stage-pip"><span class="pip-icon">🌀</span> The Threshold</div>
+    <div class="stage-pip"><span class="pip-icon">⚔️</span> Trials</div>
+    <div class="stage-pip"><span class="pip-icon">🔥</span> The Ordeal</div>
+    <div class="stage-pip"><span class="pip-icon">⚡</span> The Revelation</div>
+    <div class="stage-pip"><span class="pip-icon">🌟</span> The Return</div>
+  </div>
+
+  <button class="btn-primary" onclick="startGame()">BEGIN THE QUEST</button>
+</div>
+
+<!-- ═══════════════════════════════════ GAME ════════════════════════════════════ -->
+<div id="game" class="screen">
+
+  <div class="top-bar">
+    <div>
+      <div class="stage-label" id="stage-label">Chapter I</div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar" id="xp-bar" style="width:0%"></div>
+    </div>
+    <div class="lives-display" id="lives-display">❤️❤️❤️</div>
+  </div>
+
+  <!-- Progress Path -->
+  <div class="progress-path" id="progress-path"></div>
+
+  <div id="game-content"></div>
+
+</div>
+
+<!-- ═══════════════════════════════════ VICTORY ══════════════════════════════════ -->
+<div id="victory" class="screen">
+  <div class="victory-orb">🌟</div>
+  <div class="victory-title">The Cosmos Restored</div>
+  <div class="victory-subtitle">Seeker of Truth — Your Quest is Complete</div>
+
+  <div class="score-display">
+    <div class="score-item">
+      <span class="score-num" id="final-score">0</span>
+      <span class="score-label">Score</span>
+    </div>
+    <div class="score-item">
+      <span class="score-num" id="final-correct">0</span>
+      <span class="score-label">Correct</span>
+    </div>
+    <div class="score-item">
+      <span class="score-num" id="final-accuracy">0%</span>
+      <span class="score-label">Accuracy</span>
+    </div>
+  </div>
+
+  <div class="badge-grid" id="badge-grid"></div>
+
+  <p class="victory-epilogue">
+    You have walked the path of heroes — from a curious student in the <em>Ordinary World</em> to a master who bends
+    the very <em>Laws of Nature</em> to their will. The Orb of Knowledge is yours. The universe bows to the one who truly understands it.
+  </p>
+
+  <button class="btn-primary" onclick="restartGame()">⟳ JOURNEY AGAIN</button>
+</div>
+
+<!-- ═══════════════════════════════════ GAME OVER ════════════════════════════════ -->
+<div id="gameover" class="screen">
+  <div class="go-icon">💀</div>
+  <div class="go-title">The Quest Has Fallen</div>
+  <p class="go-text">
+    The forces of chaos have overwhelmed you. But every great hero falls before they rise.
+    Return to your studies, and try again — the cosmos will wait.
+  </p>
+  <div class="score-display">
+    <div class="score-item">
+      <span class="score-num" id="go-score">0</span>
+      <span class="score-label">Score</span>
+    </div>
+    <div class="score-item">
+      <span class="score-num" id="go-correct">0</span>
+      <span class="score-label">Correct</span>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="restartGame()" style="margin-top:8px;">⟳ RISE AGAIN</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STARS
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function initStars() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({length: 200}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    a: Math.random(),
+    speed: Math.random() * 0.008 + 0.003
+  }));
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a += s.speed;
+    if (s.a > 1) s.a = 0;
+    const alpha = Math.sin(s.a * Math.PI);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,210,255,${alpha * 0.7})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+window.addEventListener('resize', initStars);
+initStars();
+drawStars();
+
+// ═══════════════════════════════════════════════════════
+//  GAME DATA — 7 CHAPTERS, EACH WITH 4 QUESTIONS
+// ═══════════════════════════════════════════════════════
+const chapters = [
+  {
+    id: 1,
+    stage: "Chapter I — The Ordinary World",
+    stageShort: "Ch.I",
+    icon: "🏡",
+    title: "The Ordinary World",
+    topic: "Kinematics",
+    lore: `You live in a quiet village at the edge of the known world. As a child, you watched apples fall, rivers flow, and birds soar — never asking *why*. Today, a **meteor** streaks across the sky and lands in the village square. The ground shakes. Something has awakened. Before you can face the cosmos, you must master the most fundamental truth: **how things move**.`,
+    color: "#5b8fff",
+    questions: [
+      {
+        topic: "Kinematics",
+        text: "A car accelerates uniformly from rest and reaches 30 m/s in 6 seconds. What is its acceleration?",
+        options: ["3 m/s²", "5 m/s²", "180 m/s²", "0.2 m/s²"],
+        correct: 1,
+        explanation: "Acceleration = Δv / Δt = (30 − 0) / 6 = **5 m/s²**. Uniform acceleration means velocity changes at a constant rate."
+      },
+      {
+        topic: "Kinematics",
+        text: "An object is thrown horizontally from a cliff. Ignoring air resistance, which statement is true?",
+        options: [
+          "The horizontal velocity decreases due to gravity",
+          "The vertical acceleration is 0 m/s²",
+          "Horizontal and vertical motions are independent",
+          "The object falls slower than a dropped object"
+        ],
+        correct: 2,
+        explanation: "Projectile motion is **independent** in each axis. Gravity only affects vertical motion; horizontal velocity stays constant without air resistance."
+      },
+      {
+        topic: "Kinematics",
+        text: "A ball is dropped from rest. How far does it fall in 3 seconds? (g = 10 m/s²)",
+        options: ["30 m", "45 m", "90 m", "15 m"],
+        correct: 1,
+        explanation: "Using s = ½gt²: s = ½ × 10 × 3² = ½ × 10 × 9 = **45 m**."
+      },
+      {
+        topic: "Kinematics",
+        text: "A runner completes a 400 m circular track and returns to the start. Their displacement is:",
+        options: ["400 m", "800 m", "0 m", "Depends on speed"],
+        correct: 2,
+        explanation: "Displacement is the **straight-line distance** from start to finish. Since they return to the start point, displacement = **0 m**, even though distance = 400 m."
+      }
+    ]
+  },
+  {
+    id: 2,
+    stage: "Chapter II — The Call to Adventure",
+    stageShort: "Ch.II",
+    icon: "📣",
+    title: "The Call to Adventure",
+    topic: "Newton's Laws",
+    lore: `The meteor cracked open to reveal an ancient scroll. It reads: *"The universe obeys three sacred laws of motion — break them and chaos reigns."* An elderly sage appears and tells you the truth has been **stolen by the Shadow Force**, which ignores all forces except its own. You must reclaim the **Three Laws of Newton** to restore balance. Your quest begins.`,
+    color: "#ff9d5c",
+    questions: [
+      {
+        topic: "Newton's Laws",
+        text: "A 10 kg box is pushed with a net force of 40 N. What is its acceleration?",
+        options: ["400 m/s²", "4 m/s²", "0.25 m/s²", "40 m/s²"],
+        correct: 1,
+        explanation: "Newton's 2nd Law: F = ma → a = F/m = 40/10 = **4 m/s²**."
+      },
+      {
+        topic: "Newton's Laws",
+        text: "A rocket in outer space fires its engine and accelerates. By Newton's 3rd Law, what is the reaction force?",
+        options: [
+          "The astronaut is pushed backward",
+          "Exhaust gases pushed backward by the rocket",
+          "The rocket is pushed forward by exhaust gases",
+          "Gravity pulls the rocket forward"
+        ],
+        correct: 2,
+        explanation: "The rocket pushes gases backward; by Newton's 3rd Law, the gases push the rocket **forward** with equal and opposite force. Action–reaction pairs always act on *different* objects."
+      },
+      {
+        topic: "Newton's Laws",
+        text: "An object moves at constant velocity of 8 m/s in a straight line. What must be true?",
+        options: [
+          "A net force acts forward on the object",
+          "Friction is the only force acting",
+          "The net force on the object is zero",
+          "The object must be on a frictionless surface"
+        ],
+        correct: 2,
+        explanation: "Newton's 1st Law (Inertia): constant velocity (including zero) means **net force = 0**. All forces are balanced."
+      },
+      {
+        topic: "Newton's Laws",
+        text: "A 60 kg person stands on a scale in an elevator accelerating upward at 2 m/s². The scale reads: (g = 10 m/s²)",
+        options: ["480 N", "600 N", "720 N", "60 N"],
+        correct: 2,
+        explanation: "Normal force N = m(g + a) = 60 × (10 + 2) = 60 × 12 = **720 N**. Going up with acceleration means apparent weight increases."
+      }
+    ]
+  },
+  {
+    id: 3,
+    stage: "Chapter III — Crossing the Threshold",
+    stageShort: "Ch.III",
+    icon: "🌀",
+    title: "Crossing the Threshold",
+    topic: "Work & Energy",
+    lore: `You cross the boundary into the Realm of Flux — a land where mountains hurl boulders and waterfalls surge with impossible power. Here, the energy of the world is in perpetual chaos. The Keeper of the Gate challenges you: *"Only one who understands the **currency of the cosmos** — energy — may pass."* You must show mastery of work, kinetic energy, and the principle that energy can never be lost, only transformed.`,
+    color: "#3ddc84",
+    questions: [
+      {
+        topic: "Work & Energy",
+        text: "A force of 50 N moves a box 8 m in the direction of the force. How much work is done?",
+        options: ["6.25 J", "58 J", "400 J", "42 J"],
+        correct: 2,
+        explanation: "Work = Force × distance = 50 × 8 = **400 J**. Work is done when force and displacement are in the same direction."
+      },
+      {
+        topic: "Work & Energy",
+        text: "A 2 kg ball moves at 6 m/s. What is its kinetic energy?",
+        options: ["12 J", "36 J", "72 J", "6 J"],
+        correct: 1,
+        explanation: "KE = ½mv² = ½ × 2 × 6² = ½ × 2 × 36 = **36 J**."
+      },
+      {
+        topic: "Work & Energy",
+        text: "A 5 kg rock is lifted 4 m. What gravitational potential energy does it gain? (g = 10 m/s²)",
+        options: ["9 J", "50 J", "200 J", "20 J"],
+        correct: 2,
+        explanation: "GPE = mgh = 5 × 10 × 4 = **200 J**. Height determines gravitational potential energy."
+      },
+      {
+        topic: "Work & Energy",
+        text: "According to the Law of Conservation of Energy, which statement is correct?",
+        options: [
+          "Energy is created when an engine is turned on",
+          "Energy is destroyed when friction acts",
+          "Total energy of an isolated system remains constant",
+          "Potential energy is always greater than kinetic energy"
+        ],
+        correct: 2,
+        explanation: "Energy is **never created or destroyed** — it only transforms (e.g., kinetic ↔ potential, thermal). This is the First Law of Thermodynamics / Conservation of Energy."
+      }
+    ]
+  },
+  {
+    id: 4,
+    stage: "Chapter IV — The Road of Trials",
+    stageShort: "Ch.IV",
+    icon: "⚔️",
+    title: "The Road of Trials",
+    topic: "Waves & Sound",
+    lore: `Deep in the Valley of Echoes, a guardian of ancient harmonies blocks your path. The air itself vibrates with riddles. *"The world speaks in waves,"* the guardian roars, *"and only those who listen to the language of oscillation may continue."* Earthquakes, music, light — all are waves. Prove you understand the invisible rhythms that bind the cosmos.`,
+    color: "#c45bff",
+    questions: [
+      {
+        topic: "Waves",
+        text: "A wave has a frequency of 200 Hz and a speed of 340 m/s. What is its wavelength?",
+        options: ["68000 m", "1.7 m", "0.59 m", "140 m"],
+        correct: 1,
+        explanation: "λ = v/f = 340/200 = **1.7 m**. The wave equation: speed = frequency × wavelength."
+      },
+      {
+        topic: "Waves",
+        text: "Sound travels fastest through which medium?",
+        options: ["Vacuum", "Air", "Water", "Steel"],
+        correct: 3,
+        explanation: "Sound is a mechanical wave that travels through the vibration of particles. **Steel** is densest and most elastic, so sound travels fastest — ~5100 m/s vs ~340 m/s in air. Sound cannot travel through vacuum."
+      },
+      {
+        topic: "Waves",
+        text: "The Doppler Effect causes the perceived pitch of an ambulance siren to be higher as it approaches. Why?",
+        options: [
+          "The ambulance produces more sound energy",
+          "Sound waves are compressed, increasing frequency",
+          "Sound waves are stretched, decreasing frequency",
+          "The speed of sound increases near the ambulance"
+        ],
+        correct: 1,
+        explanation: "As the source approaches, successive wave crests are **compressed** together — fewer wavelengths, **higher frequency**, higher pitch. As it recedes, waves stretch — lower pitch."
+      },
+      {
+        topic: "Waves",
+        text: "What type of wave is light?",
+        options: [
+          "Longitudinal mechanical wave",
+          "Transverse mechanical wave",
+          "Transverse electromagnetic wave",
+          "Longitudinal electromagnetic wave"
+        ],
+        correct: 2,
+        explanation: "Light is a **transverse electromagnetic wave** — oscillating electric and magnetic fields perpendicular to the direction of travel. Unlike sound, it needs no medium."
+      }
+    ]
+  },
+  {
+    id: 5,
+    stage: "Chapter V — The Innermost Cave",
+    stageShort: "Ch.V",
+    icon: "🔥",
+    title: "The Innermost Cave",
+    topic: "Thermodynamics",
+    lore: `You descend into the Volcanic Caverns — a hellish realm of fire and steam where the **Laws of Heat** are tested to their limits. The Shadow Force draws its power from entropy — the tendency of everything to fall into disorder. To confront it, you must understand the deep laws of thermodynamics. Heat, work, and entropy are your weapons.`,
+    color: "#ff5b5b",
+    questions: [
+      {
+        topic: "Thermodynamics",
+        text: "Heat flows spontaneously from a hot object to a cold one. This illustrates which law of thermodynamics?",
+        options: ["Zeroth Law", "First Law", "Second Law", "Third Law"],
+        correct: 2,
+        explanation: "The **Second Law**: heat naturally flows from hot to cold, not the reverse. This also describes why entropy (disorder) tends to increase in isolated systems."
+      },
+      {
+        topic: "Thermodynamics",
+        text: "A gas in a sealed container is heated. What happens to its pressure? (Volume is constant)",
+        options: [
+          "Pressure decreases",
+          "Pressure stays the same",
+          "Pressure increases",
+          "The gas escapes"
+        ],
+        correct: 2,
+        explanation: "At constant volume, Gay-Lussac's Law: **P ∝ T**. Higher temperature → faster-moving molecules → more collisions → **higher pressure**."
+      },
+      {
+        topic: "Thermodynamics",
+        text: "Absolute zero (0 K) is the temperature at which:",
+        options: [
+          "Water freezes",
+          "All molecular motion theoretically ceases",
+          "Entropy reaches maximum",
+          "Gases become liquid"
+        ],
+        correct: 1,
+        explanation: "Absolute zero = −273.15°C. At this temperature, **all molecular motion theoretically stops** — minimum possible thermal energy. The Third Law states it can never quite be reached."
+      },
+      {
+        topic: "Thermodynamics",
+        text: "An ideal heat engine operates between 500 K (hot) and 300 K (cold). What is its maximum (Carnot) efficiency?",
+        options: ["40%", "60%", "80%", "100%"],
+        correct: 0,
+        explanation: "Carnot efficiency = 1 − T_cold/T_hot = 1 − 300/500 = 1 − 0.6 = **0.4 = 40%**. No real engine can exceed this theoretical maximum."
+      }
+    ]
+  },
+  {
+    id: 6,
+    stage: "Chapter VI — The Supreme Ordeal",
+    stageShort: "Ch.VI",
+    icon: "⚡",
+    title: "The Supreme Ordeal",
+    topic: "Electromagnetism",
+    lore: `Lightning tears the sky. The Shadow Force has taken physical form — a **Leviathan of Pure Charge**, crackling with electromagnetic fury. To defeat it, you must command the invisible forces that govern circuits, magnets, and light itself. Maxwell's laws carved the path; now you must walk it.`,
+    color: "#f5c842",
+    questions: [
+      {
+        topic: "Electricity",
+        text: "A circuit has a 12 V battery and a 4 Ω resistor. What current flows?",
+        options: ["48 A", "0.33 A", "3 A", "8 A"],
+        correct: 2,
+        explanation: "Ohm's Law: I = V/R = 12/4 = **3 A**. Current is the flow of charge; voltage is the 'push'; resistance opposes the flow."
+      },
+      {
+        topic: "Electricity",
+        text: "Two resistors of 6 Ω and 3 Ω are connected in parallel. What is the total resistance?",
+        options: ["9 Ω", "2 Ω", "4.5 Ω", "18 Ω"],
+        correct: 1,
+        explanation: "1/R_total = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2 → R_total = **2 Ω**. Parallel circuits have lower total resistance than any individual resistor."
+      },
+      {
+        topic: "Magnetism",
+        text: "A charged particle moves parallel to a magnetic field. The magnetic force on it is:",
+        options: [
+          "Maximum",
+          "Equal to qv",
+          "Zero",
+          "Depends on the charge sign"
+        ],
+        correct: 2,
+        explanation: "Magnetic force F = qv × B × sin(θ). When velocity is parallel to B, θ = 0°, sin(0°) = 0 → **F = 0**. The force is maximum when the particle moves perpendicular to the field."
+      },
+      {
+        topic: "Electromagnetism",
+        text: "Faraday's Law of Electromagnetic Induction states that an EMF is induced when:",
+        options: [
+          "A constant magnetic field passes through a coil",
+          "The magnetic flux through a circuit changes",
+          "A conductor is placed in an electric field",
+          "Two charges exert force on each other"
+        ],
+        correct: 1,
+        explanation: "Faraday's Law: EMF = −dΦ/dt. An EMF (voltage) is induced only when **magnetic flux changes** — by moving the magnet, changing field strength, or rotating the coil."
+      }
+    ]
+  },
+  {
+    id: 7,
+    stage: "Chapter VII — The Return with the Elixir",
+    stageShort: "Ch.VII",
+    icon: "🌟",
+    title: "The Return",
+    topic: "Modern Physics",
+    lore: `The Leviathan is defeated. But the final gate remains — the **Gate of Infinity**, guarded by riddles from the frontier of human knowledge. Beyond Newtonian physics lies the quantum realm and relativity, where intuition fails and only mathematics prevails. Answer these final truths, claim the Orb of Knowledge, and return home — forever changed.`,
+    color: "#c45bff",
+    questions: [
+      {
+        topic: "Special Relativity",
+        text: "According to Einstein's Special Relativity, which of these is correct?",
+        options: [
+          "The speed of light depends on the speed of the source",
+          "Time passes at the same rate for all observers",
+          "The speed of light in a vacuum is constant for all observers",
+          "Mass decreases as speed approaches light speed"
+        ],
+        correct: 2,
+        explanation: "Einstein's Second Postulate: the **speed of light (c ≈ 3×10⁸ m/s) is constant** in vacuum for all inertial observers, regardless of the motion of the source or observer."
+      },
+      {
+        topic: "Quantum Mechanics",
+        text: "The photoelectric effect shows that light behaves as:",
+        options: [
+          "A continuous wave",
+          "Discrete packets of energy (photons)",
+          "Charged particles",
+          "Magnetic waves only"
+        ],
+        correct: 1,
+        explanation: "Einstein explained the photoelectric effect by treating light as **photons** — discrete energy packets (E = hf). This was revolutionary: light has both wave and particle nature."
+      },
+      {
+        topic: "Special Relativity",
+        text: "Mass-energy equivalence (E = mc²) means:",
+        options: [
+          "Mass and energy are the same thing in different units",
+          "Energy is always greater than mass",
+          "Only nuclear reactions convert mass to energy",
+          "c is the speed of sound"
+        ],
+        correct: 0,
+        explanation: "E = mc² means mass and energy are **two forms of the same thing**, interconvertible. A tiny mass converts to enormous energy (c² ≈ 9×10¹⁶ m²/s²), as seen in nuclear reactions."
+      },
+      {
+        topic: "Quantum Mechanics",
+        text: "Heisenberg's Uncertainty Principle states that:",
+        options: [
+          "We can never know anything precisely",
+          "Position and momentum cannot both be precisely known simultaneously",
+          "Electrons don't have a definite charge",
+          "The speed of light cannot be measured"
+        ],
+        correct: 1,
+        explanation: "Δx · Δp ≥ ℏ/2. The more precisely we know a particle's **position (Δx)**, the less precisely we can know its **momentum (Δp)**, and vice versa. This is a fundamental limit of nature, not measurement error."
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  chapterIdx: 0,
+  questionIdx: 0,
+  lives: 3,
+  score: 0,
+  totalCorrect: 0,
+  totalAnswered: 0,
+  phase: 'chapter-intro', // 'chapter-intro' | 'question' | 'feedback'
+  answered: false
+};
+
+function totalQuestions() {
+  return chapters.reduce((s, c) => s + c.questions.length, 0);
+}
+function questionsAnsweredSoFar() {
+  let count = 0;
+  for (let i = 0; i < state.chapterIdx; i++) count += chapters[i].questions.length;
+  count += state.questionIdx;
+  return count;
+}
+
+// ─── Screen Management ───────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── Start / Restart ─────────────────────────────────
+function startGame() {
+  state = { chapterIdx: 0, questionIdx: 0, lives: 3, score: 0, totalCorrect: 0, totalAnswered: 0, phase: 'chapter-intro', answered: false };
+  showScreen('game');
+  buildProgressPath();
+  renderPhase();
+}
+
+function restartGame() {
+  showScreen('intro');
+}
+
+// ─── Progress Path ────────────────────────────────────
+function buildProgressPath() {
+  const path = document.getElementById('progress-path');
+  path.innerHTML = '';
+  chapters.forEach((ch, i) => {
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'path-connector';
+      conn.id = `conn-${i}`;
+      path.appendChild(conn);
+    }
+    const node = document.createElement('div');
+    node.className = 'path-node';
+    node.id = `node-${i}`;
+    node.textContent = ch.icon;
+    node.title = ch.topic;
+    path.appendChild(node);
+  });
+  updateProgressPath();
+}
+
+function updateProgressPath() {
+  chapters.forEach((_, i) => {
+    const node = document.getElementById(`node-${i}`);
+    if (!node) return;
+    node.classList.remove('done', 'active');
+    if (i < state.chapterIdx) {
+      node.classList.add('done');
+      if (i > 0) {
+        const conn = document.getElementById(`conn-${i}`);
+        if (conn) conn.classList.add('done');
+      }
+    } else if (i === state.chapterIdx) {
+      node.classList.add('active');
+    }
+  });
+}
+
+// ─── XP Bar ──────────────────────────────────────────
+function updateXP() {
+  const total = totalQuestions();
+  const done = questionsAnsweredSoFar();
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('xp-bar').style.width = pct + '%';
+}
+
+// ─── Lives ───────────────────────────────────────────
+function updateLives() {
+  const icons = ['❤️', '❤️', '❤️'];
+  let html = '';
+  for (let i = 0; i < 3; i++) {
+    html += i < state.lives ? '❤️' : '🖤';
+  }
+  document.getElementById('lives-display').innerHTML = html;
+}
+
+// ─── Render Phase ─────────────────────────────────────
+function renderPhase() {
+  const ch = chapters[state.chapterIdx];
+  document.getElementById('stage-label').textContent = ch.stage;
+  updateXP();
+  updateLives();
+  updateProgressPath();
+
+  if (state.phase === 'chapter-intro') {
+    renderChapterIntro(ch);
+  } else {
+    renderQuestion(ch);
+  }
+}
+
+function renderChapterIntro(ch) {
+  const content = document.getElementById('game-content');
+  content.innerHTML = `
+    <div class="chapter-intro">
+      <div class="chapter-icon">${ch.icon}</div>
+      <div class="chapter-number">Chapter ${ch.id} of ${chapters.length} · ${ch.topic}</div>
+      <div class="chapter-title">${ch.title}</div>
+      <p class="chapter-lore">${ch.lore}</p>
+      <button class="btn-start-chapter" onclick="startChapter()">Enter the Trial ⟶</button>
+    </div>
+  `;
+}
+
+function startChapter() {
+  state.phase = 'question';
+  state.questionIdx = 0;
+  state.answered = false;
+  renderPhase();
+}
+
+function renderQuestion(ch) {
+  const q = ch.questions[state.questionIdx];
+  const qNum = state.questionIdx + 1;
+  const qTotal = ch.questions.length;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optionsHTML = q.options.map((opt, i) => `
+    <button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  const content = document.getElementById('game-content');
+  content.innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-badge">${q.topic}</span>
+        <span class="q-number">Question ${qNum} / ${qTotal}</span>
+      </div>
+      <div class="question-text">${q.text}</div>
+      <div class="options-grid">${optionsHTML}</div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-text" id="feedback-text"></div>
+      </div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextStep()">Continue ⟶</button>
+  `;
+  state.answered = false;
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  state.totalAnswered++;
+
+  const ch = chapters[state.chapterIdx];
+  const q = ch.questions[state.questionIdx];
+  const correct = q.correct;
+  const isCorrect = idx === correct;
+
+  // Disable all buttons
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  const fbTitle = document.getElementById('feedback-title');
+  const fbText = document.getElementById('feedback-text');
+
+  fb.classList.add('show');
+
+  if (isCorrect) {
+    state.totalCorrect++;
+    state.score += 100 + (state.lives === 3 ? 20 : 0); // bonus for full lives
+    fb.classList.add('correct-fb');
+    fbTitle.textContent = correctMessages[Math.floor(Math.random() * correctMessages.length)];
+    fbText.innerHTML = q.explanation;
+    spawnParticles(true);
+  } else {
+    state.lives--;
+    updateLives();
+    fb.classList.add('wrong-fb');
+    fbTitle.textContent = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
+    fbText.innerHTML = `<strong>The correct answer was: ${q.options[correct]}</strong><br>${q.explanation}`;
+  }
+
+  document.getElementById('btn-next').classList.add('show');
+}
+
+const correctMessages = [
+  "⚡ Excellent! The cosmos nods in approval.",
+  "🌟 Brilliant! The Laws bow before you.",
+  "✨ Correct! Your wisdom grows.",
+  "🔥 Perfect! The Shadow retreats.",
+  "💡 Well done! Truth is yours."
+];
+const wrongMessages = [
+  "💀 The Shadow gains ground...",
+  "❌ Not quite. Study the ancient texts.",
+  "🌑 Wrong path, Seeker. But learn and rise.",
+  "⚠️ The cosmos frowns. Remember this lesson."
+];
+
+function nextStep() {
+  if (state.lives <= 0) {
+    showGameOver();
+    return;
+  }
+
+  const ch = chapters[state.chapterIdx];
+  if (state.questionIdx < ch.questions.length - 1) {
+    state.questionIdx++;
+    state.answered = false;
+    renderPhase();
+  } else {
+    // Chapter complete — next chapter or victory
+    if (state.chapterIdx < chapters.length - 1) {
+      state.chapterIdx++;
+      state.questionIdx = 0;
+      state.phase = 'chapter-intro';
+      state.answered = false;
+      renderPhase();
+    } else {
+      showVictory();
+    }
+  }
+}
+
+function showVictory() {
+  document.getElementById('final-score').textContent = state.score;
+  document.getElementById('final-correct').textContent = `${state.totalCorrect}/${state.totalAnswered}`;
+  const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+  document.getElementById('final-accuracy').textContent = acc + '%';
+
+  const badges = [
+    { icon: '🏡', name: 'Kinematician' },
+    { icon: '⚖️', name: 'Law-Keeper' },
+    { icon: '⚡', name: 'Energist' },
+    { icon: '🌊', name: 'Wave Master' },
+    { icon: '🔥', name: 'Thermosage' },
+    { icon: '🧲', name: 'Electromancer' },
+    { icon: '🌌', name: 'Quantum Seer' }
+  ];
+  if (acc === 100) badges.push({ icon: '👑', name: 'Perfectionist' });
+
+  document.getElementById('badge-grid').innerHTML = badges.map(b => `
+    <div class="badge">
+      <span class="badge-icon">${b.icon}</span>
+      <span class="badge-name">${b.name}</span>
+    </div>
+  `).join('');
+
+  showScreen('victory');
+  spawnParticles(true, 30);
+}
+
+function showGameOver() {
+  document.getElementById('go-score').textContent = state.score;
+  document.getElementById('go-correct').textContent = `${state.totalCorrect}/${state.totalAnswered}`;
+  showScreen('gameover');
+}
+
+// ─── Particles ────────────────────────────────────────
+function spawnParticles(isGood, count = 12) {
+  const colors = isGood
+    ? ['#f5c842', '#3ddc84', '#5b8fff', '#fff']
+    : ['#ff5b5b', '#ff9d5c'];
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 8 + 4;
+    p.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${30 + Math.random() * 40}%;
+      top: ${40 + Math.random() * 20}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-delay: ${Math.random() * 0.3}s;
+      animation-duration: ${0.8 + Math.random() * 0.6}s;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+}
+</script>
+</body>
+</html>
